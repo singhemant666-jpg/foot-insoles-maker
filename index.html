@@ -121,7 +121,7 @@
 
                 <!-- Action Button -->
                 <div class="pt-2">
-                    <button id="downloadPdfBtn" class="w-full bg-[#003366] hover:bg-[#002244] text-white py-3 rounded-lg font-semibold text-sm transition shadow flex items-center justify-center gap-2 cursor-pointer">
+                    <button id="downloadPdfBtn" disabled class="w-full bg-[#003366] text-white py-3 rounded-lg font-semibold text-sm transition shadow flex items-center justify-center gap-2 opacity-50 cursor-not-allowed">
                         <i class="fa-solid fa-file-arrow-down text-base"></i>
                         <span>Download Branded PDF</span>
                     </button>
@@ -169,7 +169,7 @@
                         <i class="fa-solid fa-chevron-left"></i>
                     </button>
                     <span class="text-xs font-medium text-slate-700">
-                        Page <span id="currentPageNum" class="font-bold text-cyan-700">1</span> of <span id="totalPageNum">6</span>
+                        Page <span id="currentPageNum" class="font-bold text-cyan-700">-</span> of <span id="totalPageNum">-</span>
                     </span>
                     <button id="nextPageBtn" class="w-8 h-8 rounded-lg border border-slate-300 hover:bg-slate-100 flex items-center justify-center text-xs text-slate-600 transition">
                         <i class="fa-solid fa-chevron-right"></i>
@@ -178,17 +178,17 @@
             </div>
 
             <!-- Preview Canvas Area -->
-            <div id="previewArea" class="flex-1 p-6 bg-slate-200/70 overflow-auto custom-scrollbar flex items-start justify-center min-h-[580px]">
+            <div id="previewArea" class="flex-1 p-6 bg-slate-200/70 overflow-auto custom-scrollbar flex items-center justify-center min-h-[580px]">
 
                 <!-- Empty State (Shown before any PDF is uploaded) -->
-                <div id="emptyPlaceholder" class="flex flex-col items-center justify-center my-auto py-20 text-center space-y-3 max-w-sm">
-                    <div class="w-16 h-16 rounded-2xl bg-white shadow-sm flex items-center justify-center text-slate-400 text-3xl">
-                        <i class="fa-solid fa-file-arrow-up text-cyan-600"></i>
+                <div id="emptyPlaceholder" class="flex flex-col items-center justify-center text-center space-y-4 max-w-md p-8 bg-white/70 backdrop-blur-xs rounded-2xl border-2 border-dashed border-slate-300 shadow-xs">
+                    <div class="w-16 h-16 rounded-2xl bg-cyan-50 flex items-center justify-center text-cyan-600 text-3xl">
+                        <i class="fa-solid fa-file-arrow-up"></i>
                     </div>
                     <div>
-                        <h3 class="text-sm font-bold text-slate-700">No Report Uploaded Yet</h3>
-                        <p class="text-xs text-slate-500 mt-1 leading-relaxed">
-                            Upload your lower limb &amp; foot insole report PDF on the left. The live branded preview will appear here immediately.
+                        <h3 class="text-base font-bold text-slate-800">No Report Uploaded Yet</h3>
+                        <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">
+                            Drag &amp; drop or browse your report PDF on the left panel to preview the branded document here in real-time.
                         </p>
                     </div>
                 </div>
@@ -200,7 +200,7 @@
                 </div>
 
                 <!-- Side By Side View Container -->
-                <div id="sideBySideBox" class="hidden grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-5xl">
+                <div id="sideBySideBox" style="display: none;" class="grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-5xl">
                     <!-- Original -->
                     <div class="flex flex-col items-center">
                         <div class="w-full bg-slate-800 text-slate-200 text-xs font-semibold px-3 py-1.5 rounded-t-lg flex items-center justify-between">
@@ -225,7 +225,7 @@
                 </div>
 
                 <!-- Single View Container -->
-                <div id="singleBox" class="hidden flex flex-col items-center max-w-xl w-full">
+                <div id="singleBox" style="display: none;" class="flex-col items-center max-w-xl w-full">
                     <div class="w-full bg-[#003366] text-white text-xs font-semibold px-3 py-1.5 rounded-t-lg flex items-center justify-between">
                         <span id="singleBoxTitle">Branded Result</span>
                         <span class="text-[10px] text-emerald-300 bg-emerald-900/50 px-2 py-0.5 rounded font-bold">Ready</span>
@@ -354,6 +354,10 @@
                 rawPdfBytes = new Uint8Array(buf);
                 pdfFileBadge.innerText = filename;
 
+                // Enable download button
+                downloadPdfBtn.disabled = false;
+                downloadPdfBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+
                 // Derive output filename
                 const baseName = filename.replace(/\.pdf$/i, '');
                 outputFilenameInput.value = `${baseName} (Branded Report)`;
@@ -477,13 +481,13 @@
             if (!pdfDocOrig || !pdfDocBranded) return;
             setLoading(true);
 
-            emptyPlaceholder.classList.add('hidden');
+            emptyPlaceholder.style.display = 'none';
             if (currentMode === 'sideBySide') {
-                sideBySideBox.classList.remove('hidden');
-                singleBox.classList.add('hidden');
+                sideBySideBox.style.display = 'grid';
+                singleBox.style.display = 'none';
             } else {
-                sideBySideBox.classList.add('hidden');
-                singleBox.classList.remove('hidden');
+                sideBySideBox.style.display = 'none';
+                singleBox.style.display = 'flex';
             }
 
             currentPageNum.innerText = currentPageIndex + 1;
@@ -547,20 +551,28 @@
 
             if (mode === 'sideBySide') {
                 modeSideBySide.className = "px-3 py-1 rounded-md font-medium transition bg-white text-slate-800 shadow-sm";
-                sideBySideBox.classList.remove('hidden');
-                singleBox.classList.add('hidden');
+                if (rawPdfBytes) {
+                    sideBySideBox.style.display = 'grid';
+                    singleBox.style.display = 'none';
+                }
             } else if (mode === 'brandedOnly') {
                 modeBrandedOnly.className = "px-3 py-1 rounded-md font-medium transition bg-white text-teal-800 shadow-sm";
-                sideBySideBox.classList.add('hidden');
-                singleBox.classList.remove('hidden');
-                singleBoxTitle.innerText = "Branded Result (MPC Global)";
+                if (rawPdfBytes) {
+                    sideBySideBox.style.display = 'none';
+                    singleBox.style.display = 'flex';
+                    singleBoxTitle.innerText = "Branded Result (MPC Global)";
+                }
             } else if (mode === 'origOnly') {
                 modeOriginalOnly.className = "px-3 py-1 rounded-md font-medium transition bg-white text-slate-800 shadow-sm";
-                sideBySideBox.classList.add('hidden');
-                singleBox.classList.remove('hidden');
-                singleBoxTitle.innerText = "Original Input Report";
+                if (rawPdfBytes) {
+                    sideBySideBox.style.display = 'none';
+                    singleBox.style.display = 'flex';
+                    singleBoxTitle.innerText = "Original Input Report";
+                }
             }
-            renderCurrentPage();
+            if (rawPdfBytes) {
+                renderCurrentPage();
+            }
         }
 
         modeSideBySide.addEventListener('click', () => setViewMode('sideBySide'));
