@@ -1,0 +1,10 @@
+{
+  "name": "foot-insole-report-marker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Foot Insole Report Marker & Live Preview for My Pain Clinic Global",
+  "scripts": {
+    "dev": "python -m http.server 3000",
+    "start": "python -m http.server 3000"
+  }
+}

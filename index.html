@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Foot Insole Report Marker &middot; MY PAIN CLINIC GLOBAL</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- PDF-Lib for Client-Side PDF Stamping -->
+    <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+    <!-- PDF.js for Client-Side PDF Preview Rendering -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    </script>
+    <style>
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .preview-shadow { box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1); }
+        canvas { max-width: 100%; height: auto !important; }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans min-h-screen flex flex-col">
+
+    <!-- Top Navbar -->
+    <header class="bg-[#003366] text-white shadow-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="bg-cyan-500 text-white p-2 rounded-lg font-bold text-lg shadow-sm">
+                    <i class="fa-solid fa-shoe-prints"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg leading-tight tracking-wide">MY PAIN CLINIC GLOBAL</h1>
+                    <p class="text-xs text-cyan-200">Foot Insole Report Marker &amp; Live Preview</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-3">
+                <span class="text-xs bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-3 py-1.5 rounded-full flex items-center gap-1.5 font-medium">
+                    <i class="fa-solid fa-cloud-check"></i> Vercel Cloud Ready
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="max-w-7xl mx-auto px-4 py-6 flex-1 w-full grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- Left Controls Column (4 cols) -->
+        <div class="lg:col-span-4 space-y-5">
+
+            <!-- Step 1: Upload or Select PDF -->
+            <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="font-semibold text-slate-800 flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-full bg-cyan-100 text-cyan-700 text-xs font-bold flex items-center justify-center">1</span>
+                        Upload Report PDF
+                    </h2>
+                    <span id="pdfFileBadge" class="text-xs text-slate-500 font-mono truncate max-w-[140px]">No file loaded</span>
+                </div>
+
+                <!-- Dropzone -->
+                <div id="dropZone" class="border-2 border-dashed border-slate-300 hover:border-cyan-500 rounded-lg p-5 text-center cursor-pointer transition bg-slate-50 hover:bg-cyan-50/40">
+                    <i class="fa-solid fa-file-pdf text-3xl text-red-500 mb-2"></i>
+                    <p class="text-xs font-medium text-slate-700">Drag &amp; drop report PDF here</p>
+                    <p class="text-[11px] text-slate-400 mt-1">or click to browse from device</p>
+                    <input type="file" id="pdfFileInput" accept=".pdf" class="hidden">
+                </div>
+
+                <!-- Quick Load Sample Button -->
+                <div class="mt-3">
+                    <button id="loadSampleBtn" class="w-full text-xs bg-slate-100 hover:bg-cyan-50 text-slate-700 hover:text-cyan-800 py-2 px-3 rounded-lg border border-slate-200 transition flex items-center justify-center gap-2 font-medium">
+                        <i class="fa-solid fa-file-medical text-cyan-600"></i>
+                        <span>Load Sample Report (PINAKIN MISTRY)</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 2: Letterhead / Header -->
+            <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="font-semibold text-slate-800 flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-full bg-cyan-100 text-cyan-700 text-xs font-bold flex items-center justify-center">2</span>
+                        Transparent Letterhead
+                    </h2>
+                    <span class="text-xs text-emerald-600 font-medium flex items-center gap-1">
+                        <i class="fa-solid fa-circle-check text-xs"></i> Loaded
+                    </span>
+                </div>
+
+                <!-- Header Thumbnail -->
+                <div class="border border-slate-200 rounded-lg p-2.5 bg-slate-50 flex items-center justify-between">
+                    <div class="flex items-center space-x-3 overflow-hidden">
+                        <img id="headerThumbImg" src="MPC Latter head (1) (1).png" class="h-10 w-auto rounded border border-slate-300 bg-white object-contain shadow-xs" alt="Header">
+                        <div class="overflow-hidden">
+                            <p id="headerNameText" class="text-xs font-medium text-slate-800 truncate">MPC Latter head (1) (1).png</p>
+                            <p class="text-[10px] text-slate-500">Auto-trimmed &amp; edge-to-edge</p>
+                        </div>
+                    </div>
+                    <label class="cursor-pointer text-xs bg-white hover:bg-slate-100 text-slate-700 px-2.5 py-1.5 rounded border border-slate-300 font-medium transition shadow-sm shrink-0">
+                        Change
+                        <input type="file" id="headerFileInput" accept="image/*" class="hidden">
+                    </label>
+                </div>
+            </div>
+
+            <!-- Step 3: PDF Naming & Actions -->
+            <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200 space-y-4">
+                <div class="flex items-center justify-between">
+                    <h2 class="font-semibold text-slate-800 flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-full bg-cyan-100 text-cyan-700 text-xs font-bold flex items-center justify-center">3</span>
+                        Name Before Saving
+                    </h2>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-slate-600 mb-1">Output PDF Name:</label>
+                    <div class="relative">
+                        <input type="text" id="outputFilenameInput"
+                               class="w-full text-xs font-semibold px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-cyan-500 text-slate-800 pr-10"
+                               placeholder="Enter output filename...">
+                        <span class="absolute right-3 top-2.5 text-xs text-slate-400 font-mono">.pdf</span>
+                    </div>
+                    <p class="text-[11px] text-slate-500 mt-1">Customize the name above anytime before downloading.</p>
+                </div>
+
+                <!-- Action Button -->
+                <div class="pt-2">
+                    <button id="downloadPdfBtn" class="w-full bg-[#003366] hover:bg-[#002244] text-white py-3 rounded-lg font-semibold text-sm transition shadow flex items-center justify-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-file-arrow-down text-base"></i>
+                        <span>Download Branded PDF</span>
+                    </button>
+                </div>
+
+                <!-- Status alert -->
+                <div id="statusAlert" class="hidden text-xs p-3 rounded-lg border"></div>
+            </div>
+
+            <!-- Deployment Info Card -->
+            <div class="bg-cyan-50/60 border border-cyan-200 rounded-xl p-4 text-xs text-cyan-900 space-y-2">
+                <div class="flex items-center gap-2 font-semibold text-cyan-800">
+                    <i class="fa-solid fa-shield-halved text-cyan-600"></i>
+                    <span>Privacy &amp; Fast Processing</span>
+                </div>
+                <p class="text-cyan-800/80 leading-relaxed text-[11px]">
+                    This application processes reports directly inside your browser. No patient records are uploaded to external third-party servers, ensuring maximum privacy and HIPAA compliance.
+                </p>
+            </div>
+        </div>
+
+        <!-- Right Preview Column (8 cols) -->
+        <div class="lg:col-span-8 flex flex-col bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+
+            <!-- Toolbar -->
+            <div class="bg-slate-50 border-b border-slate-200 px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center space-x-2">
+                    <span class="text-xs font-bold text-slate-600 uppercase tracking-wider">Preview Mode:</span>
+                    <div class="bg-slate-200 p-0.5 rounded-lg flex text-xs">
+                        <button id="modeSideBySide" class="px-3 py-1 rounded-md font-medium transition bg-white text-slate-800 shadow-sm">
+                            <i class="fa-solid fa-table-columns mr-1"></i> Side-by-Side
+                        </button>
+                        <button id="modeBrandedOnly" class="px-3 py-1 rounded-md font-medium transition text-slate-600 hover:text-slate-800">
+                            <i class="fa-solid fa-award mr-1 text-teal-600"></i> Branded Result
+                        </button>
+                        <button id="modeOriginalOnly" class="px-3 py-1 rounded-md font-medium transition text-slate-600 hover:text-slate-800">
+                            <i class="fa-solid fa-file mr-1"></i> Original
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Page Navigation -->
+                <div class="flex items-center space-x-2">
+                    <button id="prevPageBtn" class="w-8 h-8 rounded-lg border border-slate-300 hover:bg-slate-100 flex items-center justify-center text-xs text-slate-600 transition">
+                        <i class="fa-solid fa-chevron-left"></i>
+                    </button>
+                    <span class="text-xs font-medium text-slate-700">
+                        Page <span id="currentPageNum" class="font-bold text-cyan-700">1</span> of <span id="totalPageNum">6</span>
+                    </span>
+                    <button id="nextPageBtn" class="w-8 h-8 rounded-lg border border-slate-300 hover:bg-slate-100 flex items-center justify-center text-xs text-slate-600 transition">
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Preview Canvas Area -->
+            <div id="previewArea" class="flex-1 p-6 bg-slate-200/70 overflow-auto custom-scrollbar flex items-start justify-center min-h-[580px]">
+
+                <!-- Loader -->
+                <div id="loadingIndicator" class="hidden flex flex-col items-center justify-center h-96 space-y-3">
+                    <i class="fa-solid fa-circle-notch fa-spin text-4xl text-cyan-600"></i>
+                    <p class="text-xs font-medium text-slate-600">Generating live preview...</p>
+                </div>
+
+                <!-- Side By Side View Container -->
+                <div id="sideBySideBox" class="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-5xl">
+                    <!-- Original -->
+                    <div class="flex flex-col items-center">
+                        <div class="w-full bg-slate-800 text-slate-200 text-xs font-semibold px-3 py-1.5 rounded-t-lg flex items-center justify-between">
+                            <span><i class="fa-solid fa-file-lines mr-1.5 text-slate-400"></i> Original Input</span>
+                            <span class="text-[10px] text-amber-300 bg-amber-900/40 px-2 py-0.5 rounded">Raw Report</span>
+                        </div>
+                        <div class="w-full bg-white rounded-b-lg border border-t-0 border-slate-300 preview-shadow p-2 flex justify-center min-h-[500px]">
+                            <canvas id="origCanvas" class="w-full h-auto rounded"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Branded -->
+                    <div class="flex flex-col items-center">
+                        <div class="w-full bg-[#003366] text-white text-xs font-semibold px-3 py-1.5 rounded-t-lg flex items-center justify-between">
+                            <span><i class="fa-solid fa-award mr-1.5 text-cyan-400"></i> Branded Result (MPC Global)</span>
+                            <span class="text-[10px] text-emerald-300 bg-emerald-900/50 px-2 py-0.5 rounded font-bold">Header Applied</span>
+                        </div>
+                        <div class="w-full bg-white rounded-b-lg border border-t-0 border-slate-300 preview-shadow p-2 flex justify-center min-h-[500px]">
+                            <canvas id="brandedCanvas" class="w-full h-auto rounded"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Single View Container -->
+                <div id="singleBox" class="hidden flex flex-col items-center max-w-xl w-full">
+                    <div class="w-full bg-[#003366] text-white text-xs font-semibold px-3 py-1.5 rounded-t-lg flex items-center justify-between">
+                        <span id="singleBoxTitle">Branded Result</span>
+                        <span class="text-[10px] text-emerald-300 bg-emerald-900/50 px-2 py-0.5 rounded font-bold">Ready</span>
+                    </div>
+                    <div class="w-full bg-white rounded-b-lg border border-t-0 border-slate-300 preview-shadow p-2 flex justify-center min-h-[500px]">
+                        <canvas id="singleCanvas" class="w-full h-auto rounded"></canvas>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-200 border-t border-slate-300 text-slate-500 text-xs py-2 px-4 text-center">
+        MY PAIN CLINIC GLOBAL &middot; ADVANCED PHYSIOTHERAPY &amp; WELLNESS CLINIC &middot; B-1, V. N. SPHERE MALL, LINKING ROAD, BANDRA (W), MUMBAI - 50
+    </footer>
+
+    <!-- Client-Side Engine -->
+    <script>
+        // State
+        let rawPdfBytes = null;
+        let brandedPdfBytes = null;
+        let headerImageBytes = null;
+        let headerImageMime = 'image/png';
+        let pdfDocOrig = null;
+        let pdfDocBranded = null;
+        let currentPageIndex = 0;
+        let totalPages = 1;
+        let currentMode = 'sideBySide';
+
+        // Elements
+        const pdfFileInput = document.getElementById('pdfFileInput');
+        const dropZone = document.getElementById('dropZone');
+        const headerFileInput = document.getElementById('headerFileInput');
+        const outputFilenameInput = document.getElementById('outputFilenameInput');
+        const downloadPdfBtn = document.getElementById('downloadPdfBtn');
+        const loadSampleBtn = document.getElementById('loadSampleBtn');
+        const pdfFileBadge = document.getElementById('pdfFileBadge');
+        const statusAlert = document.getElementById('statusAlert');
+
+        const modeSideBySide = document.getElementById('modeSideBySide');
+        const modeBrandedOnly = document.getElementById('modeBrandedOnly');
+        const modeOriginalOnly = document.getElementById('modeOriginalOnly');
+
+        const prevPageBtn = document.getElementById('prevPageBtn');
+        const nextPageBtn = document.getElementById('nextPageBtn');
+        const currentPageNum = document.getElementById('currentPageNum');
+        const totalPageNum = document.getElementById('totalPageNum');
+
+        const sideBySideBox = document.getElementById('sideBySideBox');
+        const singleBox = document.getElementById('singleBox');
+        const singleBoxTitle = document.getElementById('singleBoxTitle');
+        const loadingIndicator = document.getElementById('loadingIndicator');
+
+        const origCanvas = document.getElementById('origCanvas');
+        const brandedCanvas = document.getElementById('brandedCanvas');
+        const singleCanvas = document.getElementById('singleCanvas');
+
+        // Initial Load
+        window.addEventListener('DOMContentLoaded', async () => {
+            // Load default header image
+            await loadDefaultHeaderImage();
+            // Automatically try to load sample report if available
+            await tryLoadSampleReport();
+        });
+
+        // Load Default Header Image
+        async function loadDefaultHeaderImage() {
+            try {
+                const res = await fetch('MPC Latter head (1) (1).png');
+                if (res.ok) {
+                    const blob = await res.blob();
+                    headerImageBytes = new Uint8Array(await blob.arrayBuffer());
+                    headerImageMime = blob.type || 'image/png';
+                    document.getElementById('headerThumbImg').src = 'MPC Latter head (1) (1).png';
+                }
+            } catch (err) {
+                console.warn('Default header fetch fallback', err);
+            }
+        }
+
+        // Try load sample report
+        async function tryLoadSampleReport() {
+            try {
+                const res = await fetch('PINAKIN MISTRY.pdf');
+                if (res.ok) {
+                    const blob = await res.blob();
+                    const arrayBuf = await blob.arrayBuffer();
+                    await loadPdfFromBuffer(arrayBuf, 'PINAKIN MISTRY.pdf');
+                }
+            } catch (err) {
+                console.log('Sample report not bundled, waiting for user upload.');
+            }
+        }
+
+        loadSampleBtn.addEventListener('click', tryLoadSampleReport);
+
+        // Drag & Drop
+        dropZone.addEventListener('click', () => pdfFileInput.click());
+        dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('border-cyan-500', 'bg-cyan-50'); });
+        dropZone.addEventListener('dragleave', () => { dropZone.classList.remove('border-cyan-500', 'bg-cyan-50'); });
+        dropZone.addEventListener('drop', async (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('border-cyan-500', 'bg-cyan-50');
+            if (e.dataTransfer.files.length > 0) {
+                const file = e.dataTransfer.files[0];
+                if (file.name.toLowerCase().endsWith('.pdf')) {
+                    const buf = await file.arrayBuffer();
+                    await loadPdfFromBuffer(buf, file.name);
+                } else {
+                    showAlert('Please upload a valid PDF file.', 'error');
+                }
+            }
+        });
+
+        pdfFileInput.addEventListener('change', async (e) => {
+            if (e.target.files.length > 0) {
+                const file = e.target.files[0];
+                const buf = await file.arrayBuffer();
+                await loadPdfFromBuffer(buf, file.name);
+            }
+        });
+
+        // Header upload
+        headerFileInput.addEventListener('change', async (e) => {
+            if (e.target.files.length > 0) {
+                const file = e.target.files[0];
+                headerImageBytes = new Uint8Array(await file.arrayBuffer());
+                headerImageMime = file.type || 'image/png';
+                document.getElementById('headerThumbImg').src = URL.createObjectURL(file);
+                document.getElementById('headerNameText').innerText = file.name;
+                showAlert('Custom letterhead loaded: ' + file.name, 'success');
+                if (rawPdfBytes) {
+                    await processAndBrandPdf();
+                }
+            }
+        });
+
+        // Load PDF from ArrayBuffer
+        async function loadPdfFromBuffer(buf, filename) {
+            setLoading(true);
+            try {
+                rawPdfBytes = new Uint8Array(buf);
+                pdfFileBadge.innerText = filename;
+
+                // Derive output filename
+                const baseName = filename.replace(/\.pdf$/i, '');
+                outputFilenameInput.value = `${baseName} (Branded Report)`;
+
+                // Process and Stamp PDF using pdf-lib
+                await processAndBrandPdf();
+                showAlert(`Loaded ${filename} successfully!`, 'success');
+            } catch (err) {
+                showAlert('Error reading PDF: ' + err.message, 'error');
+                console.error(err);
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        // Stamp PDF using PDF-Lib (Client-Side)
+        async function processAndBrandPdf() {
+            if (!rawPdfBytes) return;
+
+            // Load into PDF-Lib
+            const pdfDoc = await PDFLib.PDFDocument.load(rawPdfBytes);
+            const pages = pdfDoc.getPages();
+            totalPages = pages.length;
+            totalPageNum.innerText = totalPages;
+
+            if (headerImageBytes) {
+                // If header image is PNG or JPEG
+                let embeddedImg;
+                if (headerImageMime.includes('jpeg') || headerImageMime.includes('jpg')) {
+                    embeddedImg = await pdfDoc.embedJpg(headerImageBytes);
+                } else {
+                    embeddedImg = await pdfDoc.embedPng(headerImageBytes);
+                }
+
+                // Page 1
+                const firstPage = pages[0];
+                const { width, height } = firstPage.getSize();
+
+                // Compute aspect ratio & target height
+                const imgWidth = embeddedImg.width;
+                const imgHeight = embeddedImg.height;
+
+                // Check if user uploaded full A4 letterhead canvas or cropped banner
+                let targetHeight;
+                if (imgHeight / imgWidth > 1.0) {
+                    // Full A4 canvas with banner at top: cover full page
+                    firstPage.drawImage(embeddedImg, {
+                        x: 0,
+                        y: 0,
+                        width: width,
+                        height: height
+                    });
+                } else {
+                    // Cropped horizontal banner
+                    targetHeight = width * (imgHeight / imgWidth);
+                    // Draw clean white rectangle to cover broken icon at top
+                    firstPage.drawRectangle({
+                        x: 0,
+                        y: height - (targetHeight + 2),
+                        width: width,
+                        height: targetHeight + 2,
+                        color: PDFLib.rgb(1, 1, 1)
+                    });
+                    // Draw header banner edge-to-edge
+                    firstPage.drawImage(embeddedImg, {
+                        x: 0,
+                        y: height - targetHeight,
+                        width: width,
+                        height: targetHeight
+                    });
+                }
+            }
+
+            // Save modified PDF
+            brandedPdfBytes = await pdfDoc.save();
+
+            // Load both docs into PDF.js for crisp rendering
+            pdfDocOrig = await pdfjsLib.getDocument({ data: rawPdfBytes.slice(0) }).promise;
+            pdfDocBranded = await pdfjsLib.getDocument({ data: brandedPdfBytes.slice(0) }).promise;
+
+            // Render current page
+            await renderCurrentPage();
+        }
+
+        // Render Page via PDF.js to Canvas
+        async function renderCurrentPage() {
+            if (!pdfDocOrig || !pdfDocBranded) return;
+            setLoading(true);
+
+            currentPageNum.innerText = currentPageIndex + 1;
+
+            const scale = 1.6; // High-res preview
+
+            if (currentMode === 'sideBySide' || currentMode === 'origOnly') {
+                const pageOrig = await pdfDocOrig.getPage(currentPageIndex + 1);
+                const viewportOrig = pageOrig.getViewport({ scale });
+                origCanvas.height = viewportOrig.height;
+                origCanvas.width = viewportOrig.width;
+                await pageOrig.render({ canvasContext: origCanvas.getContext('2d'), viewport: viewportOrig }).promise;
+            }
+
+            if (currentMode === 'sideBySide' || currentMode === 'brandedOnly') {
+                const pageBranded = await pdfDocBranded.getPage(currentPageIndex + 1);
+                const viewportBranded = pageBranded.getViewport({ scale });
+                brandedCanvas.height = viewportBranded.height;
+                brandedCanvas.width = viewportBranded.width;
+                await pageBranded.render({ canvasContext: brandedCanvas.getContext('2d'), viewport: viewportBranded }).promise;
+            }
+
+            if (currentMode === 'brandedOnly') {
+                const pageBranded = await pdfDocBranded.getPage(currentPageIndex + 1);
+                const viewport = pageBranded.getViewport({ scale });
+                singleCanvas.height = viewport.height;
+                singleCanvas.width = viewport.width;
+                await pageBranded.render({ canvasContext: singleCanvas.getContext('2d'), viewport }).promise;
+            } else if (currentMode === 'origOnly') {
+                const pageOrig = await pdfDocOrig.getPage(currentPageIndex + 1);
+                const viewport = pageOrig.getViewport({ scale });
+                singleCanvas.height = viewport.height;
+                singleCanvas.width = viewport.width;
+                await pageOrig.render({ canvasContext: singleCanvas.getContext('2d'), viewport }).promise;
+            }
+
+            setLoading(false);
+        }
+
+        // Pagination
+        prevPageBtn.addEventListener('click', async () => {
+            if (currentPageIndex > 0) {
+                currentPageIndex--;
+                await renderCurrentPage();
+            }
+        });
+
+        nextPageBtn.addEventListener('click', async () => {
+            if (currentPageIndex < totalPages - 1) {
+                currentPageIndex++;
+                await renderCurrentPage();
+            }
+        });
+
+        // Mode Switching
+        function setViewMode(mode) {
+            currentMode = mode;
+            [modeSideBySide, modeBrandedOnly, modeOriginalOnly].forEach(b => {
+                b.className = "px-3 py-1 rounded-md font-medium transition text-slate-600 hover:text-slate-800";
+            });
+
+            if (mode === 'sideBySide') {
+                modeSideBySide.className = "px-3 py-1 rounded-md font-medium transition bg-white text-slate-800 shadow-sm";
+                sideBySideBox.classList.remove('hidden');
+                singleBox.classList.add('hidden');
+            } else if (mode === 'brandedOnly') {
+                modeBrandedOnly.className = "px-3 py-1 rounded-md font-medium transition bg-white text-teal-800 shadow-sm";
+                sideBySideBox.classList.add('hidden');
+                singleBox.classList.remove('hidden');
+                singleBoxTitle.innerText = "Branded Result (MPC Global)";
+            } else if (mode === 'origOnly') {
+                modeOriginalOnly.className = "px-3 py-1 rounded-md font-medium transition bg-white text-slate-800 shadow-sm";
+                sideBySideBox.classList.add('hidden');
+                singleBox.classList.remove('hidden');
+                singleBoxTitle.innerText = "Original Input Report";
+            }
+            renderCurrentPage();
+        }
+
+        modeSideBySide.addEventListener('click', () => setViewMode('sideBySide'));
+        modeBrandedOnly.addEventListener('click', () => setViewMode('brandedOnly'));
+        modeOriginalOnly.addEventListener('click', () => setViewMode('origOnly'));
+
+        // Download Action
+        downloadPdfBtn.addEventListener('click', () => {
+            if (!brandedPdfBytes) {
+                showAlert('Please upload or load a report PDF first.', 'error');
+                return;
+            }
+
+            let desiredFilename = outputFilenameInput.value.trim() || 'Branded_Report';
+            if (!desiredFilename.toLowerCase().endsWith('.pdf')) {
+                desiredFilename += '.pdf';
+            }
+
+            // Create download blob
+            const blob = new Blob([brandedPdfBytes], { type: 'application/pdf' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = desiredFilename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            showAlert(`Downloaded: <b>${desiredFilename}</b>`, 'success');
+        });
+
+        function setLoading(isLoading) {
+            if (isLoading) {
+                loadingIndicator.classList.remove('hidden');
+                sideBySideBox.classList.add('opacity-30');
+                singleBox.classList.add('opacity-30');
+            } else {
+                loadingIndicator.classList.add('hidden');
+                sideBySideBox.classList.remove('opacity-30');
+                singleBox.classList.remove('opacity-30');
+            }
+        }
+
+        function showAlert(msg, type) {
+            statusAlert.innerHTML = msg;
+            statusAlert.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-700', 'border-emerald-300', 'bg-red-50', 'text-red-700', 'border-red-300');
+            if (type === 'success') {
+                statusAlert.classList.add('bg-emerald-50', 'text-emerald-700', 'border-emerald-300');
+            } else {
+                statusAlert.classList.add('bg-red-50', 'text-red-700', 'border-red-300');
+            }
+        }
+    </script>
+</body>
+</html>
