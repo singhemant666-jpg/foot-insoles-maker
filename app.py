@@ -632,35 +632,16 @@ def available_files():
                 "path": os.path.join(WORKSPACE_DIR, f),
                 "source": "Workspace"
             })
-    # Downloads files
-    if os.path.exists(DOWNLOADS_DIR):
-        for f in os.listdir(DOWNLOADS_DIR):
-            if f.lower().endswith(".pdf") and "pinakin" in f.lower() and not "branded" in f.lower():
-                pdfs.append({
-                    "name": f,
-                    "path": os.path.join(DOWNLOADS_DIR, f),
-                    "source": "Downloads"
-                })
     return jsonify({"pdfs": pdfs})
 
 @app.route("/api/initial-load")
 def initial_load():
-    # If no pdf loaded, look for default sample
-    if not current_session["pdf_bytes"]:
-        sample_path = os.path.join(DOWNLOADS_DIR, "PINAKIN MISTRY.pdf")
-        if not os.path.exists(sample_path):
-            sample_path = os.path.join(WORKSPACE_DIR, "PINAKIN MISTRY (Branded MPC Report).pdf")
-
-        if os.path.exists(sample_path):
-            with open(sample_path, "rb") as f:
-                current_session["pdf_bytes"] = f.read()
-                current_session["pdf_filename"] = os.path.basename(sample_path)
-                base, _ = os.path.splitext(current_session["pdf_filename"])
-                current_session["output_filename"] = f"{base} (Branded Report).pdf"
-
     if not current_session["header_bytes"] and os.path.exists(DEFAULT_HEADER_PATH):
         with open(DEFAULT_HEADER_PATH, "rb") as f:
             current_session["header_bytes"] = f.read()
+
+    if not current_session["pdf_bytes"]:
+        return jsonify({"success": False, "no_pdf": True})
 
     return generate_preview_response(0)
 
